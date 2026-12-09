@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router";
 
 const links = [
@@ -7,36 +7,94 @@ const links = [
   { to: "/pagetoread", label: "Pages to Read" },
 ];
 
+const FOCUS =
+  "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#14192b]";
+
 const linkClass = ({ isActive }) =>
   [
-    "block rounded-sm border px-4 py-2 text-md transition-colors",
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#23BE0A]",
+    "block border-b-[3px] px-1 py-1.5 text-base transition-colors",
+    FOCUS,
     isActive
-      ? "border-[#23BE0A] font-semibold text-[#23BE0A]"
-      : "border-transparent text-gray-700 hover:text-[#23BE0A]",
+      ? "border-[#2a4bff] font-semibold text-[#14192b]"
+      : "border-transparent font-medium text-[#4a5170] hover:text-[#14192b]",
   ].join(" ");
+
+const mobileLinkClass = ({ isActive }) =>
+  [
+    "block border-l-[3px] px-3 py-3 text-lg transition-colors",
+    FOCUS,
+    isActive
+      ? "border-[#2a4bff] bg-[#2a4bff]/10 font-semibold text-[#14192b]"
+      : "border-transparent font-medium text-[#4a5170] hover:text-[#14192b]",
+  ].join(" ");
+
+const primaryBtn =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#2a4bff] bg-[#2a4bff] px-5 text-base font-semibold text-white transition-colors hover:border-[#14192b] hover:bg-[#14192b] " +
+  FOCUS;
+
+const secondaryBtn =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[#14192b] bg-transparent px-5 text-base font-semibold text-[#14192b] transition-colors hover:bg-[#14192b] hover:text-[#e9edf7] " +
+  FOCUS;
+
+const Mark = () => (
+  <svg
+    viewBox="0 0 100 130"
+    className="h-7 w-[1.35rem]"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <ellipse
+      cx="50"
+      cy="65"
+      rx="38"
+      ry="52"
+      pathLength="100"
+      transform="rotate(-70 50 65)"
+      fill="none"
+      stroke="#2a4bff"
+      strokeWidth="17"
+      strokeLinecap="round"
+      strokeDasharray="86 100"
+    />
+  </svg>
+);
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur">
+    <header
+      className="sticky top-0 z-50 bg-[#e9edf7]/90 backdrop-blur"
+      style={{
+        fontFamily: "'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif",
+      }}
+    >
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap');`}</style>
+
       <nav
         aria-label="Main"
-        className="container mx-auto flex items-center justify-between px-4 py-4"
+        className="container mx-auto flex items-center justify-between px-4 py-3"
       >
         {/* Logo */}
         <Link
           to="/"
           onClick={close}
-          className="text-2xl font-bold text-gray-900"
+          className={`flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#14192b] ${FOCUS}`}
         >
+          <Mark />
           Book Vibe
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-4 lg:flex">
+        <ul className="hidden items-center gap-7 lg:flex">
           {links.map(({ to, label }) => (
             <li key={to}>
               <NavLink to={to} className={linkClass}>
@@ -48,16 +106,10 @@ const Navbar = () => {
 
         {/* Desktop auth buttons */}
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            to="/signin"
-            className="rounded-lg bg-[#23BE0A] px-5 py-2.5 text-md font-semibold text-white transition-colors hover:bg-[#1da308]"
-          >
+          <Link to="/signin" className={secondaryBtn}>
             Sign In
           </Link>
-          <Link
-            to="/signup"
-            className="rounded-lg bg-[#59C6D2] px-5 py-2.5 text-md font-semibold text-white transition-colors hover:bg-[#45b0bc]"
-          >
+          <Link to="/signup" className={primaryBtn}>
             Sign Up
           </Link>
         </div>
@@ -69,7 +121,7 @@ const Navbar = () => {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="rounded-lg p-2 text-gray-800 hover:bg-gray-100 lg:hidden"
+          className={`rounded-lg border-2 border-[#14192b] p-2 text-[#14192b] transition-colors hover:bg-[#14192b] hover:text-[#e9edf7] lg:hidden ${FOCUS}`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -79,6 +131,7 @@ const Navbar = () => {
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
+            aria-hidden="true"
           >
             {open ? (
               <path d="M6 6l12 12M18 6L6 18" />
@@ -93,12 +146,12 @@ const Navbar = () => {
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-gray-100 bg-white px-4 pb-5 pt-3 lg:hidden"
+          className="border-t-2 border-[#14192b] bg-[#e9edf7] px-4 pb-5 pt-3 lg:hidden"
         >
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1">
             {links.map(({ to, label }) => (
               <li key={to}>
-                <NavLink to={to} onClick={close} className={linkClass}>
+                <NavLink to={to} onClick={close} className={mobileLinkClass}>
                   {label}
                 </NavLink>
               </li>
@@ -108,14 +161,14 @@ const Navbar = () => {
             <Link
               to="/signin"
               onClick={close}
-              className="flex-1 rounded-lg bg-[#23BE0A] px-5 py-2.5 text-center text-lg font-semibold text-white"
+              className={`${secondaryBtn} flex-1`}
             >
               Sign In
             </Link>
             <Link
               to="/signup"
               onClick={close}
-              className="flex-1 rounded-lg bg-[#59C6D2] px-5 py-2.5 text-center text-lg font-semibold text-white"
+              className={`${primaryBtn} flex-1`}
             >
               Sign Up
             </Link>
